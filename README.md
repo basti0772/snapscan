@@ -6,7 +6,9 @@ SnapScan verbindet den **Epson Perfection 2480 Photo** über USB mit Windows 11 
 
 ## Was funktioniert unter Windows 11?
 
-Am 2026-12-17 hat der WIA-Treiber **0.1.0.44** auf einem Windows-11-x64-Testrechner mit dem echten Scanner zwei Flachbettscans abgeschlossen. Die Tests verwendeten einen Ausschnitt von 50 × 50 mm.
+Am 2026-12-17 hat der WIA-Treiber **0.1.0.44** auf einem Windows-11-x64-Testrechner mit dem echten Scanner **drei A4-Farbscans bei 150, 300 und 600 dpi** erfolgreich abgeschlossen. [Messwerte und Prüfverfahren](release/TEST_REPORT.md).
+
+Zusätzliche Tests mit einem Ausschnitt von 50 × 50 mm ergaben folgende Bildgrößen.
 
 | Zugriff | Einstellung | Ergebnis |
 |---|---|---|

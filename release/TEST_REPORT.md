@@ -4,6 +4,28 @@ Stand: 2026-12-17 (tatsächlich ausgeführte Läufe; nichts erfunden).
 Detailquellen: `TEST_STATUS.md`, `docs/qa_test_matrix.md`,
 `docs/film_scan_test_matrix.md`.
 
+## A4-Farbscans über WIA am 2026-12-17
+
+Der Epson Perfection 2480 Photo hat unter Windows 11 x64 im Testmodus mit dem lokal testsignierten WIA-Treiber 0.1.0.44 drei A4-Scans abgeschlossen. Das WIA-Testprogramm aus dem Portable-Paket der Alpha forderte jeweils 210 × 297 mm ab der linken oberen Ecke des Flachbetts an. Die Reihenfolge entsprach der Tabelle.
+
+| Auflösung | Pixel (B × H) | BMP in Byte | Laufzeit | Ergebnis |
+|---|---:|---:|---:|---|
+| 150 dpi | 1240 × 1753 | 6.521.214 | 81,6 s | Bestanden |
+| 300 dpi | 2480 × 3507 | 26.092.134 | 23,7 s | Bestanden |
+| 600 dpi | 4960 × 7015 | 104.383.254 | 37,4 s | Bestanden |
+
+Die Laufzeit umfasst den gesamten Aufruf einschließlich Initialisierung und Speichern. Beim ersten Durchlauf vergingen rund 43 Sekunden bis zur Bereitschaft. Die Zeiten sind Einzelmessungen.
+
+Bei allen drei Scans meldete WIA `0x00000000` und der Testclient Exit-Code 0. Die unkomprimierten 24-Bit-BMPs hatten die erwartete Dateilänge inklusive Zeilenfüllung. Der Client rundet die Pixelzahl pro Achse ab (Millimeter × dpi / 25,4). Die Prüfung umfasste auch die Auflösung im BMP-Header, unterschiedliche Bildzeilen und Farbkanäle. Farbtreue und optische Detailauflösung wurden nicht bewertet. Die Bilddateien bleiben lokal.
+
+Zum Wiederholen im entpackten Portable-Paket mit installiertem WIA-Treiber für jede Auflösung einen eigenen Dateinamen wählen.
+
+```powershell
+foreach ($dpi in 150, 300, 600) {
+    .\tools\snapscan-wia-test.exe --scan --device SnapScan --dpi $dpi --x-mm 0 --y-mm 0 --width-mm 210 --height-mm 297 --output "A4-$dpi.bmp"
+}
+```
+
 ## Hardwaretest des Release-Builds unter Windows 11 x64 (2026-12-17)
 
 Das Portable-Archiv aus dem [GitHub-Release](https://github.com/basti0772/snapscan/releases/tag/v0.1.0-alpha.1) wurde gegen SHA256SUMS.txt geprüft. Vor dem Update bestand WIA 0.1.0.43 den Farbscan. Für 0.1.0.44 wurden DLL und Katalog einer lokalen Kopie mit dem vorhandenen Testzertifikat signiert. Windows lief im Testmodus. Nach der Installation per PnPUtil entsprach der SHA-256-Wert der registrierten DLL dem der signierten Kopie. WIA hat die DLL neu geladen.

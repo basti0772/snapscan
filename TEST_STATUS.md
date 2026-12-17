@@ -1,5 +1,7 @@
 # TEST_STATUS.md — Teststand
 
+> 2026-12-17 · Epson Perfection 2480 Photo, Windows 11 x64 im Testmodus, WIA 0.1.0.44 lokal testsigniert. A4-Farbscans (210 × 297 mm) bei 150, 300 und 600 dpi bestanden. WIA-Transfer, BMP-Maße, Auflösung, Dateilänge und Farbdaten geprüft. Messwerte in [release/TEST_REPORT.md](release/TEST_REPORT.md). Bilder und Logs nur lokal unter build/a4-wia-01/. Kein neuer Build.
+
 > 2026-12-17 · Hardwareabnahme WIA auf diesem PC (TESTSIGNING in SystemStartOptions). Abweichung zur alten Hamrick-Bestandsaufnahme: vor Test bereits SnapScan oem45.inf .43, Farbscan OK. Nach Freigabe lokale Kopie aus dem SHA-256-geprüften Portable-Release v0.1.0-alpha.1 mit vorhandenem SnapScan-Testzertifikat signiert, Katalog für INF und DLL geprüft, per PnPUtil installiert. Aktiv bleibt oem46.inf 0.1.0.44, registrierte DLL hashgleich zur signierten Kopie. WIA real-usbscan, 50 × 50 mm, Farbe 150 dpi 295 × 295 und Grau 300 dpi 590 × 590 (24-Bit-BMP mit identischen Kanälen) erfolgreich, BMP-Längen geprüft. Portable-Direktscan 150 dpi 296 × 295 OK. Dateien in build/hw-check-2110/ nur lokal. Keine Sicherheitsänderung, GitHub-Paket weiterhin unsigniert. Firmware bereits geladen, Rev. 1.14. Kein Kaltstart, kein Upload der Oktober-Version, kein GUI- oder Vollflächentest. README und release/TEST_REPORT.md dokumentieren den Windows-11-Test. Kein neues Binärpaket. Nächster Schritt bei Bedarf separater Kaltstarttest.
 
 
