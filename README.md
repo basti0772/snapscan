@@ -1,46 +1,35 @@
-# SnapScan für Windows
+# SnapScan – Windows-11-Treiber für den Epson Perfection 2480 Photo
 
-[Quellcode](https://github.com/basti0772/snapscan) unter GPL-2.0-or-later für den Epson Perfection 2480 Photo. Firmware und lokale Testprotokolle sind nicht enthalten. Die Prüfung der Drittanbieter-Lizenzen ist noch offen.
+SnapScan verbindet den **Epson Perfection 2480 Photo** über USB mit Windows 11 x64. Der WIA-Minidriver ermöglicht Scans aus Windows-Anwendungen. Für Programme mit TWAIN gibt es separate Datenquellen für 32 und 64 Bit. Das portable Diagnoseprogramm kann auch direkt über den Microsoft-Treiber `usbscan.sys` scannen.
 
-> Stand: 2026-12-17 · Produktversion **`0.1.0-alpha.1` (UNSIGNIERT,
-> O-006/O-007 offen)**. Etappen 0–4
-> umgesetzt/getestet (eigenständiger Basis-Scan, Hardwaretests A–G).
-> Etappe 5/6 (WIA-Minidriver, Fähigkeiten bis 2400 dpi/16 Bit):
-> **live test-signiert** auf diesem Rechner (Bindung `0.1.0.43`/
-> `oem45.inf`, D-013/D-014/D-015). Etappe 7 (native TWAIN-Datenquellen
-> 32/64 Bit, D-016): umgesetzt, installiert und an Hardware getestet
-> (Mock 143 Prüfungen je Architektur nach 8c-Stand; echte 32-/64-Bit-
-> Scans über den DSM Exit 0). Etappe 8 (TPU/Film, D-019/D-020/D-021):
-> 8a/8b/8c umgesetzt (TWAIN-Lightpath/Filmtype, WIA-Film-Item,
-> hostseitige Filmverarbeitung; Core 245/245, WIA 83/83);
-> 8c-Pakete 2026-12-16 installiert (WIA `0.1.0.43`/`oem45.inf`).
-> **Etappe 9 (9a/9b/9c) abgeschlossen:** zentrale Version/statische
-> Laufzeit/QA-Matrix, Win32-Installer (`snapscan-setup.exe`),
-> System-Check, Installer-Skripte, Lizenzen/Notices und unsignierte
-> Release-Pakete in `release/` (`scripts/package-release.ps1`,
-> `SHA256SUMS.txt`); CTest Debug+Release je 6/6. Offen/blockiert:
-> GUI-Klickstrecke/echte Systemänderungen (nicht durchgeführt),
-> Film-App-Tests und Hardware-Filmscans B–H (kein Halter/Film),
-> frische Win11-/VM-Tests, O-006/O-007; unsignierte Alpha.
-> Architektur-Details: `docs/architecture.md`,
-> `docs/wia_architecture.md`, `docs/twain_architecture.md`
+**[Alpha herunterladen](https://github.com/basti0772/snapscan/releases/tag/v0.1.0-alpha.1)** · [Installationsanleitung](release/INSTALLATION_DE.md) · [Testbericht](release/TEST_REPORT.md) · [Bekannte Einschränkungen](release/KNOWN_ISSUES.md)
 
-## Zweck des Projekts
+## Was funktioniert unter Windows 11?
 
-Eigenes Windows-11-Programm zum **Erkennen und Scannen mit einem Epson
-Perfection 2480 Photo** (USB), als unabhängige Alternative zur proprietären
-VueScan-Referenzinstallation (die unverändert erhalten bleibt).
+Am 2026-12-17 hat der WIA-Treiber **0.1.0.44** auf einem Windows-11-x64-Testrechner mit dem echten Scanner zwei Flachbettscans abgeschlossen. Die Tests verwendeten einen Ausschnitt von 50 × 50 mm.
 
-## Zielsetzung
+| Zugriff | Einstellung | Ergebnis |
+|---|---|---|
+| WIA | Farbe, 150 dpi | 295 × 295 Pixel |
+| WIA | Graustufen, 300 dpi | 590 × 590 Pixel |
+| Portable-Direktscan | Farbe, 150 dpi | 296 × 295 Pixel |
 
-Mindestumfang: Scanner erkennen, einen Basis-Scan auslösen und das Ergebnis
-als Datei speichern. Erweiterungen (Einstellungen, Bedienform, ggf. WIA) folgen
-in späteren Etappen (`ROADMAP.md`).
+**Wichtig für die Installation** — Das öffentliche WIA-Paket ist unsigniert. Für den Test wurde eine lokale Kopie mit einem Testzertifikat signiert und bei aktivem Windows-Testmodus installiert. Für den regulären Einsatz unter Windows 11 fehlt die Produktionssignatur. Die Installation auf einem frisch eingerichteten PC mit Standardeinstellungen ist nicht bestätigt.
 
-## Funktionsumfang (Etappen 4–5, Ist-Stand)
+Die Firmware war bereits geladen. Der optionale Epson-Download ist geprüft. Ein Kaltstart mit dieser Firmware und echte Filmscans stehen noch aus. Epson-Firmware ist in keinem Paket enthalten.
+
+## Unterstützte Scanner
+
+Derzeit ist ausschließlich der **Perfection 2480 Photo** an Hardware bestätigt. Die [SANE-Geräteliste](https://sane-project.org/sane-mfgs.html) führt den Perfection 2580 Photo mit derselben USB-ID `04B8:0121` und Firmware `esfw41.bin`. Die USB-Erkennung allein unterscheidet die Modelle daher nicht. Am 2580 wurden weder Flachbett noch Filmeinzug getestet.
+
+## Lizenz
+
+[GPL-2.0-or-later](LICENSE). Die Prüfung der [Drittanbieter-Lizenzen](THIRD_PARTY_NOTICES.md) ist noch offen.
+
+## Technische Funktionen
 
 - **Transportbibliothek `SnapScanTransport`** über den vorhandenen Microsoft-
-  Treiber `usbscan.sys` (kein eigener Treiber, keine INF, keine Umbindung):
+  Treiber `usbscan.sys` (USB-Transport unterhalb von WIA und TWAIN):
   Aufzählung, Öffnen mit strikter VID/PID-/Bindungsprüfung, Bulk Read/Write
   (Overlapped mit echtem Timeout), Control-Transfers, USB-Deskriptoren,
   Pipe-Konfiguration, Timeouts; Bootloader-Sonderfälle (EP0-Skip).
@@ -116,15 +105,11 @@ Qt/GIMP-Testwerkzeuge 2026-12-15 ergänzt):
 | GIMP 3.2.6 | per winget installiert (nur App-Testkandidat; kein TWAIN-Plug-in in 3.2.6 gefunden) |
 | Git 2.56.1.windows.2 | vorhanden; **lokales** Repository im Projekt (D-008), kein Remote/Push |
 
-Hardware/Treiber (Etappe 1): Epson Perfection 2480 Photo via USB, gebunden an
-Hamrick-INF (`scadrv60.inf`/`oem31.inf`) → Microsoft-`usbscan.sys`;
-Vollscan mit VueScan unter Windows 11 erfolgreich (Benutzerangabe).
-**Keine** Treiberinstallation wurde verändert. Einzelheiten:
-`docs/architecture.md`, `docs/driver_strategy.md`.
+Der Testrechner verwendet den SnapScan-WIA-Treiber über `usbscan.sys`. Die frühere Hamrick-Bindung ist in [der Architekturübersicht](docs/architecture.md) dokumentiert.
 
-## Installation (Alpha, unsigniert)
+## Installation der unsignierten Alpha
 
-## Firmware von Epson
+### Firmware von Epson
 
 Setup sucht lokal nach einer passenden Datei. Falls keine vorhanden ist, in Schritt 7 **Von Epson laden** wählen und die [Epson-Bedingungen](https://epson.com/SoftwareLicenseAgreement) prüfen. Nach Zustimmung lädt Setup [epson12204.exe](https://ftp.epson.com/drivers/epson12204.exe) herunter und entpackt nur ModUsd.cab und daraus Esfw41.bin mit Windows tar.exe. Das Epson-Programm wird nie gestartet. Nach SHA-256-Prüfung die Installation mit Firmwareverwaltung abschließen. Für die portable Version steht scripts/get-epson-firmware.ps1 mit -Destination und -AcceptEpsonLicense oder -Package zur Verfügung.
 

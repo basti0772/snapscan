@@ -4,6 +4,18 @@ Stand: 2026-12-17 (tatsächlich ausgeführte Läufe; nichts erfunden).
 Detailquellen: `TEST_STATUS.md`, `docs/qa_test_matrix.md`,
 `docs/film_scan_test_matrix.md`.
 
+## Hardwaretest des Release-Builds unter Windows 11 x64 (2026-12-17)
+
+Das Portable-Archiv aus dem [GitHub-Release](https://github.com/basti0772/snapscan/releases/tag/v0.1.0-alpha.1) wurde gegen SHA256SUMS.txt geprüft. Vor dem Update bestand WIA 0.1.0.43 den Farbscan. Für 0.1.0.44 wurden DLL und Katalog einer lokalen Kopie mit dem vorhandenen Testzertifikat signiert. Windows lief im Testmodus. Nach der Installation per PnPUtil entsprach der SHA-256-Wert der registrierten DLL dem der signierten Kopie. WIA hat die DLL neu geladen.
+
+| Test am Perfection 2480 Photo | BMP | Befund |
+|---|---|---|
+| WIA 0.1.0.44, Farbe, 150 dpi | 295 × 295 | Transfer erfolgreich, Farbkanäle unterschiedlich |
+| WIA 0.1.0.44, Grau, 300 dpi | 590 × 590 | Transfer erfolgreich, drei identische Kanäle im 24-Bit-BMP |
+| Portable, Farbe, 150 dpi | 296 × 295 | Direktscan erfolgreich |
+
+Alle drei Tests erfassten 50 × 50 mm. Die BMP-Längen stimmten mit den Bildmaßen überein. WIA passt die Zeilen und Spalten an die angeforderte Größe an. Firmware 1.14 war bereits im RAM. Dieser Test umfasst weder Firmware-Upload nach Kaltstart noch Vollfläche oder Installationsassistent. Die folgenden älteren Ergebnisse beziehen sich auf die jeweils genannte Version.
+
 ## Automatisierte Tests (tatsächlich ausgeführt)
 
 | Suite | Konfiguration | Ergebnis |
@@ -77,4 +89,4 @@ Tatsächlich durchgeführt (laut `TEST_STATUS.md`):
 - Durch fehlende Signierung blockiert: WIA-Installation auf unverändertem Windows
   (wird ehrlich als Fehler gemeldet, kein Gesamterfolg).
 - Nicht getestet: Filmscans mit Hardware, Fremd-Apps mit Filmmaterial, GUI-
-  Klickstrecke, reale Systemänderungen, Frischsystem/VM.
+  Klickstrecke, Systemänderungen über den Installer, Frischsystem/VM.
