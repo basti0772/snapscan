@@ -1,0 +1,80 @@
+# SnapScan-Windows 0.1.0-alpha.1 - Test Report
+
+Stand: 2026-12-17 (tatsächlich ausgeführte Läufe; nichts erfunden).
+Detailquellen: `TEST_STATUS.md`, `docs/qa_test_matrix.md`,
+`docs/film_scan_test_matrix.md`.
+
+## Automatisierte Tests (tatsächlich ausgeführt)
+
+| Suite | Konfiguration | Ergebnis |
+|---|---|---|
+| `snapscan-tests` (Core: Transport/Protokoll/Firmware/Engine/Bild/TIFF) | x64 Debug | 245/245 |
+| `snapscan-tests` | x64 Release | 245/245 |
+| `snapscan-wia-tests` (WIA-Übersetzung + simuliertes Backend) | x64 Debug | 83/83 |
+| `snapscan-wia-tests` | x64 Release | 83/83 |
+| `snapscan-twain-tests` (TWAIN-Zustandsmaschine/Caps/Transfer, simuliert) | x64 Debug + Release | 143/143 |
+| CTest (sequenziell: bisherige Suiten + `snapscan-system-check-smoke`, `snapscan-setup-cli`, `snapscan-installer-dryrun`) | x64 Debug / Release | je 6/6 (100 %) |
+
+TWAIN x86/x64: Builds ×2 und Mock-Tests je 143/143 (Release 2026-12-17 in 9a
+erneut; Debug-Builds in 9a nicht neu gebaut, Quellbasis unverändert zur
+8c-Debug-Prüfung).
+
+## Installer / System-Check / Skripte (Etappe 9b, tatsächlich ausgeführt)
+
+- `snapscan-setup.exe`: Build Debug+Release; CLI-Smoke `--version` (0.1.0-alpha.1),
+  `--help`, ungültiges Argument → Exit 2; `--validate-payload` auf gestagter
+  Nutzlast → Exit 0/`Ergebnis: OK`; `--report` schreibt Bericht.
+- `snapscan-system-check.exe`: Build Debug+Release; Rauchtest `--version`,
+  `--help`, `--report` mit 7 Abschnitten und realen Daten; rein lesend.
+- `scripts\install-snapscan.ps1` (Dry-Run/Abbruchpfade): Master OK mit
+  Komponenten-SKIPs, keine Schreibzugriffe; USB-Bindung ohne Zustimmung →
+  FAIL/Exit 1, mit Zustimmung → SKIP/Exit 0; ungültige Firmware (64000 Nullbytes)
+  → FAIL/SHA-Meldung; gültige lokale Firmware → Dry-Run SKIP; keine Komponente
+  → Exit 2; real ohne `-ConfirmInstall` → Exit 2; fehlende Quelldatei → FAIL.
+- `scripts\uninstall-snapscan.ps1`: Dry-Run OK, fremde Datei im Installations-
+  ordner bleibt unberührt; ohne `-ConfirmUninstall` → Exit 2.
+- `scripts\update-snapscan.ps1`: Dry-Run explizite Komponenten → OVERALL OK.
+- `scripts\diagnose-snapscan.ps1`: Exit 0, Bericht geschrieben (71 Zeilen).
+- `scripts\status-snapscan.ps1`: Exit 0, zeigt Live-Bindung `0.1.0.43`/
+  `oem45.inf`, TWAIN-DSM/`.ds`, Hamrick `oem31.inf`/SnapScan-OEM-Pakete.
+- `scripts\recover-driver.ps1 -DryRun`: Vorschau protokolliert Gerät/Bindung/
+  Hamrick/OEM-Pakete, keine Änderung.
+- PowerShell-Parserprüfung aller 12 Skripte: 0 Fehler; Skripte ASCII-only.
+- Release-Paketierung (`scripts\package-release.ps1`): siehe Laufprotokoll in
+  `TEST_STATUS.md` (Etappe 9c); Setup-Nutzlastprüfung, SHA-256-Listen und
+  Prüfung auf verbotene `*.bin`-Dateien werden dabei tatsächlich ausgeführt.
+
+## Hardwaretests (Epson Perfection 2480 Photo, USB `VID_04B8&PID_0121`)
+
+Tatsächlich durchgeführt (laut `TEST_STATUS.md`):
+
+- Kaltstart/Firmware-Upload, Flachbett-Scans 300/600/1200/2400 dpi,
+  RGB24/RGB48, Grey8/Grey16, BW1, A4@600, isolierte Einzelparameter,
+  dpi-Stufen 50-400, Vorschau/Vollscan, Abbruch, Kaltstart/Wiederanschluss,
+  Konkurrenz WIA↔TWAIN (Busy), VueScan-Referenz unverändert.
+- TWAIN echte Scans über System-DSM (x86/x64), 2026-12-16 Regression
+  (300 dpi 25×25 mm) Exit 0; WIA-Scan gegen `0.1.0-alpha.1` Exit 0.
+- TPU-Erkennung per INQUIRY (`--transparency-info`): HCFG `0xBD` (TPO gesetzt),
+  Epson-HCFG `0x01` → 55×125 mm, Exit 0.
+
+**Nicht durchgeführt / ausstehend:**
+
+- Hardware-Filmscans B-H (kein Halter/Film verfügbar).
+- Fremd-App-Tests (NAPS2/IrfanView/Sample) mit 8c-Paketen.
+- GUI-Klickstrecke des Installers; echte Installation/Deinstallation/Update/
+  Treiberwiederherstellung; reale Firmware-Kopie (nur Dry-Run/CLI/CTest).
+- Tests auf frischer Windows-11-Installation (ohne VS/SDK/WDK), VM-Durchreichung.
+- Echte WIA-Installation des unsignierten Pakets auf unverändertem Windows:
+  **erwarteter Fehlschlag** wegen fehlender Signatur (Paket technisch
+  vollständig geprüft; Installer darf Sicherheitseinstellungen nicht ändern).
+- `Inf2Cat`/`infverif` (WDK nicht installiert).
+
+## Bewertung
+
+- Implementiert + automatisiert getestet: Kern, WIA/TWAIN-Logik, Filmverarbeitung,
+  Installer-CLI/Nutzlastprüfung, System-Check, Skript-Dry-Runs.
+- An realer Hardware getestet + erfolgreich: Flachbett-Scanpfade (s. o.).
+- Durch fehlende Signierung blockiert: WIA-Installation auf unverändertem Windows
+  (wird ehrlich als Fehler gemeldet, kein Gesamterfolg).
+- Nicht getestet: Filmscans mit Hardware, Fremd-Apps mit Filmmaterial, GUI-
+  Klickstrecke, reale Systemänderungen, Frischsystem/VM.

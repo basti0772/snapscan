@@ -1,0 +1,77 @@
+name: build-unsigned
+
+# Unsigned alpha. Publication is restricted to the explicit release commit.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (x64 Release)
+        shell: pwsh
+        run: cmake -S . -B build/Release -G "Visual Studio 17 2022" -A x64
+
+      - name: Build (x64 Release)
+        shell: pwsh
+        run: cmake --build build/Release --config Release --parallel
+
+      - name: Build TWAIN x86/x64 and run TWAIN mock tests
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-twain.ps1 -Configuration Release -RunTests
+
+      - name: Stage WIA package (unsigned)
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File driver/build-driver.ps1 -Configuration Release
+
+      - name: Run CTest (Release, sequential)
+        shell: pwsh
+        run: ctest --test-dir build/Release -C Release --output-on-failure
+
+      - name: Package unsigned release artifacts
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1 -SkipBuild
+
+      - name: Upload unsigned artifacts
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Release v0.1.0-alpha.1')
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnapScan-Windows-0.1.0-alpha.1-UNSIGNED
+          if-no-files-found: error
+          path: |
+            release/SnapScan-Windows-0.1.0-alpha.1-Setup-UNSIGNED.exe
+            release/SnapScan-Windows-0.1.0-alpha.1-Portable.zip
+            release/SnapScan-Windows-0.1.0-alpha.1-WIA-UNSIGNED.zip
+            release/SnapScan-Windows-0.1.0-alpha.1-TWAIN-x86.zip
+            release/SnapScan-Windows-0.1.0-alpha.1-TWAIN-x64.zip
+            release/SHA256SUMS.txt
+
+  prerelease:
+    needs: windows-x64
+    if: github.repository == 'basti0772/snapscan' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release v0.1.0-alpha.1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SnapScan-Windows-0.1.0-alpha.1-UNSIGNED
+      - name: Verify and publish the unsigned alpha
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create v0.1.0-alpha.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "SnapScan 0.1.0-alpha.1 (unsigned)" \
+            --notes "Epson Perfection 2480 Photo. Unsignierte Testversion. Windows kann den WIA-Treiber ablehnen. Keine Firmware enthalten. Optionaler Epson-Download in Schritt 7, neue Revision noch nicht am Scanner getestet. Siehe release/INSTALLATION_DE.md." \
+            *.exe *.zip SHA256SUMS.txt

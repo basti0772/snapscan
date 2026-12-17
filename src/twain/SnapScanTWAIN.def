@@ -1,0 +1,4 @@
+LIBRARY "SnapScanTWAIN"
+
+EXPORTS
+    DS_Entry

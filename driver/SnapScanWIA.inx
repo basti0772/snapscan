@@ -1,0 +1,66 @@
+; SnapScanWIA.inf - WIA-2.0-Minidriver fuer Epson Perfection 2480 Photo
+; Projekt: SnapScan-Windows (Etappe 5). INOFFIZIELL - kein Epson-Treiber.
+;
+; Architektur: User-Mode-Minidriver (SnapScanWIA.dll, IStiUSD/IWiaMiniDrv),
+; Kernel-Bindung bleibt Microsoft usbscan.sys ueber STI.USBSection
+; (wie bei der bestehenden Hamrick/VueScan-Bindung, die hiervon
+; unberuehrt bleibt). Siehe docs/driver_installation.md.
+;
+; USIGNIERT: Dieses Paket ist weder signiert noch WHQL-zertifiziert.
+; Auf Windows 11 x64 schlaegt die Installation ohne gueltige Signatur
+; fehl; das ist beabsichtigt sichtbar zu machen, keine Umgehung.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Image
+ClassGUID={6bdd1fc6-810f-11d0-bec7-08002be2092f}
+Provider=%ProviderString%
+DriverVer=12/17/2026,0.1.0.44
+CatalogFile=SnapScanWIA.cat
+PnpLockdown=1
+
+[SourceDisksFiles]
+SnapScanWIA.dll=1
+
+[SourceDisksNames]
+1=%Location%,,,
+
+[DestinationDirs]
+DefaultDestDir=13
+
+[Manufacturer]
+%ManufacturerName%=Models,NTAMD64.10.0...16299
+
+[Models.NTAMD64.10.0...16299]
+%DeviceDesc%=SnapScan.Device,USB\VID_04B8&PID_0121
+
+[SnapScan.Device]
+Include=sti.inf
+Needs=STI.USBSection
+PortSelect=no
+SubClass=StillImage
+DeviceType=1
+DeviceSubType=1
+Capabilities=0x30
+AddReg=SnapScan.AddReg
+CopyFiles=SnapScan.CopyFiles
+
+[SnapScan.Device.Services]
+Include=sti.inf
+Needs=STI.USBSection.Services
+
+[SnapScan.CopyFiles]
+SnapScanWIA.dll
+
+[SnapScan.AddReg]
+HKR,,HardwareConfig,1,1
+HKR,,USDClass,,"{F8C684D3-F81F-4A56-A96C-04C6FD3699E5}"
+HKCR,CLSID\{F8C684D3-F81F-4A56-A96C-04C6FD3699E5},,,"SnapScan-Windows WIA MiniDriver (Epson Perfection 2480, inoffiziell)"
+HKCR,CLSID\{F8C684D3-F81F-4A56-A96C-04C6FD3699E5}\InProcServer32,,0x00020000,%13%\SnapScanWIA.dll
+HKCR,CLSID\{F8C684D3-F81F-4A56-A96C-04C6FD3699E5}\InProcServer32,ThreadingModel,,"Both"
+
+[Strings]
+ManufacturerName="SnapScan-Windows"
+ProviderString="SnapScan-Windows"
+Location="SnapScan-Windows Installation Source"
+DeviceDesc="SnapScan-Windows WIA-Minidriver fuer Epson Perfection 2480 Photo (inoffiziell, kein Epson-Treiber)"

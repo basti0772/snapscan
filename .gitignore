@@ -1,0 +1,29 @@
+# Build-Artefakte (CMake/MSVC)
+build/
+*.user
+.vs/
+
+# Firmware niemals einchecken (nicht redistribuierbar, nur lokal referenziert)
+esfw*.bin
+*.bin
+
+# Etappe-4-Scanergebnisse: groß und lokal (BMP/TIF/Rohdaten/Previews,
+# inkl. VueScan-Vergleichsdateien) — Pfade stehen in TEST_STATUS.md,
+# die Dateien selbst nie einchecken.
+output/
+
+# Etappe-5-Treiberstaging/-logs: gebaute DLL/CAT/Pakete nie einchecken
+# (Quellen und Skripte in driver/ bleiben versioniert).
+driver/package/
+driver/logs/
+
+# Generierte Release-Pakete (scripts/package-release.ps1; Doku *.md bleibt versioniert)
+release/*.exe
+release/*.zip
+release/SHA256SUMS.txt
+
+# Temporäre Diagnose-/Laufartefakte (nicht die gezielten hw*-Beweislogs)
+logs/test-run*.txt
+logs/build-*-final.txt
+logs/hw4-testF-console.txt
+logs/hw4-testF.log
